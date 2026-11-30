@@ -80,4 +80,20 @@ def has_role(required_roles: list[Role]):
     return role_checker
 
 
+async def is_superuser_or_self(
+    current_active_user: Annotated[User, Depends(get_current_active_user)], user: User
+):
+    is_superuser: bool = False
+    for role in [role.name for role in current_active_user.roles]:
+        if role == "superuser":
+            is_superuser = True
+    if is_superuser or user is current_active_user:
+        return current_active_user
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role superuser required",
+        )
+
+
 is_superuser = has_role(["superuser"])

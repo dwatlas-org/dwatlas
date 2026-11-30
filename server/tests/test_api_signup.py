@@ -38,7 +38,9 @@ def test_api_signup(
     keys: list[str],
     client: TestClient,
     basepath: str,
+    valid_token_superuser: str,
 ):
+    client.cookies = {"access_token": valid_token_superuser}
     response = client.post(
         f"{basepath}/user/signup",
         json=json,
@@ -49,9 +51,37 @@ def test_api_signup(
         assert key in data
 
 
-def test_api_signup_random_userdata(
-    user_data: dict[str, str], client: TestClient, basepath: str
+def test_api_signup_random_userdata_unauthenticated(
+    user_data: dict[str, str],
+    client: TestClient,
+    basepath: str,
+    valid_token_superuser: str,
 ):
+    response = client.post(
+        f"{basepath}/user/signup",
+        json={"email": user_data["email"], "password": user_data["password"]},
+    )
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_api_signup_random_userdata_nosuperuser(
+    user_data: dict[str, str], client: TestClient, basepath: str, valid_token: str
+):
+    client.cookies = {"access_token": valid_token}
+    response = client.post(
+        f"{basepath}/user/signup",
+        json={"email": user_data["email"], "password": user_data["password"]},
+    )
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_api_signup_random_userdata(
+    user_data: dict[str, str],
+    client: TestClient,
+    basepath: str,
+    valid_token_superuser: str,
+):
+    client.cookies = {"access_token": valid_token_superuser}
     response = client.post(
         f"{basepath}/user/signup",
         json={"email": user_data["email"], "password": user_data["password"]},
@@ -61,7 +91,10 @@ def test_api_signup_random_userdata(
     assert data["email"] == user_data["email"]
 
 
-def test_api_signup_duplicate_email(user: User, client: TestClient, basepath: str):
+def test_api_signup_duplicate_email(
+    user: User, client: TestClient, basepath: str, valid_token_superuser: str
+):
+    client.cookies = {"access_token": valid_token_superuser}
     response = client.post(
         f"{basepath}/user/signup",
         json={"email": user.email, "password": "somepassword"},

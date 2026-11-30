@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlmodel import Session
 
-from api.auth.service import is_superuser
+from api.auth.service import is_superuser, is_superuser_or_self
 
 from .database import get_session
 from .models import (
@@ -59,7 +59,12 @@ def api_create_user(
 
 
 @router.delete("/{user_id}")
-def api_delete_user(*, session: Session = Depends(get_session), user_id: int):
+def api_delete_user(
+    *,
+    session: Session = Depends(get_session),
+    user_id: int,
+    current_active_user: Annotated[User, Depends(is_superuser_or_self)],
+):
     try:
         delete_user(user_id, session)
     except UserNotFoundError:
@@ -85,7 +90,12 @@ def api_read_user(
 
 
 @router.post("/signup", response_model=UserPublic, status_code=status.HTTP_201_CREATED)
-def api_signup(*, session: Session = Depends(get_session), user: UserSignup):
+def api_signup(
+    *,
+    session: Session = Depends(get_session),
+    user: UserSignup,
+    current_active_user: Annotated[User, Depends(is_superuser)],
+):
     try:
         user = signup_user(user, session)
     except DuplicateUserEmailError:
