@@ -103,7 +103,7 @@ def api_signup(
     return user
 
 
-@router.post("/update/{user_id}", response_model=UserPublic)
+@router.patch("/update/{user_id}", response_model=UserPublic)
 def api_update_user(
     *, session: Session = Depends(get_session), user_id: int, user: UserUpdate
 ):
