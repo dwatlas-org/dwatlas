@@ -81,9 +81,12 @@ def has_role(required_roles: list[Role]):
 
 
 async def is_superuser_or_self(
-    current_active_user: Annotated[User, Depends(get_current_active_user)], user: User
+    current_active_user: Annotated[User, Depends(get_current_active_user)],
+    session: Annotated[Session, Depends(get_session)],
+    user_id: int,
 ):
     is_superuser: bool = False
+    user = session.get(User, user_id)
     for role in [role.name for role in current_active_user.roles]:
         if role == "superuser":
             is_superuser = True
