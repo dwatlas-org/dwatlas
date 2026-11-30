@@ -105,7 +105,11 @@ def api_signup(
 
 @router.patch("/update/{user_id}", response_model=UserPublic)
 def api_update_user(
-    *, session: Session = Depends(get_session), user_id: int, user: UserUpdate
+    *,
+    session: Session = Depends(get_session),
+    user_id: int,
+    user: UserUpdate,
+    current_active_user: Annotated[User, Depends(is_superuser_or_self)],
 ):
     try:
         user = update_user(user_id, user, session)
