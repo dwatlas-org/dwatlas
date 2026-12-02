@@ -4,6 +4,8 @@ Also creates the superuser role if required
 
 import argparse
 
+from sqlmodel import select
+
 from api.user.database import Session, sqlite_engine
 from api.user.models import Role, UserCreate
 from api.user.service import DuplicateUserEmailError, create_user
@@ -19,7 +21,8 @@ parser.add_argument("--disabled", type=bool, help="false makes the account inact
 
 
 def create_role(session: Session) -> Role:
-    role = session.query(Role).filter_by(name="superuser").first()
+    statement = select(Role).where(Role.name == "superuser")
+    role = session.exec(statement).first()
     if not role:
         role = Role(name="superuser")
         session.add(role)
