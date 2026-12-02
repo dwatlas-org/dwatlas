@@ -1,8 +1,21 @@
-from api.auth.service import get_current_active_user, is_superuser
-from api.main import app
+from fastapi import status
+from fastapi.testclient import TestClient
+
+from api.auth.service import create_access_token
 from api.user.models import User
 
 
-async def test_is_superuser(superuser: User):
-    app.dependency_overrides[get_current_active_user] = lambda: superuser
-    assert await is_superuser()
+def test_is_superuser(client: TestClient, superuser: User, basepath: str):
+    token = create_access_token({"sub": superuser.email})
+    client.cookies = {"access_token": token}
+
+    response = client.get(f"{basepath}/user/all/")
+    assert response.status_code == status.HTTP_200_OK
+
+
+def test_is_not_superuser(client: TestClient, user: User, basepath: str):
+    token = create_access_token({"sub": user.email})
+    client.cookies = {"access_token": token}
+
+    response = client.get(f"{basepath}/user/all/")
+    assert response.status_code == status.HTTP_403_FORBIDDEN
