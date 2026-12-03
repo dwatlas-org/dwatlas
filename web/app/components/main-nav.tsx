@@ -46,7 +46,7 @@ const footerLinks = [
   { title: "Glossary", url: "#" },
   { title: "FAQ", url: "#" },
   { title: "Contact", url: "#" },
-  { title: "Logout", url: "#" },
+  { title: "Logout", url: "/logout" },
 ];
 
 export function MainNav({ ...props }: React.ComponentProps<typeof Sidebar>) {

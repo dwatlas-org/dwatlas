@@ -23,6 +23,7 @@ import { defaultPanelSlug } from "./lib/panels";
 import { protectedLoader } from "./loaders/protected-loader";
 import { rootLoader } from "./loaders/root-loader";
 import { guestLoader } from "./loaders/guest-loader";
+import { logoutLoader } from "./loaders/logout-loader";
 import { PasswordReset, resetPasswordAction } from "./features/password-reset";
 import {
   PasswordUpdate,
@@ -105,6 +106,10 @@ export const router = createBrowserRouter([
             Component: PasswordUpdate,
             action: updatePasswordAction,
             loader: guestLoader,
+          },
+          {
+            path: "logout",
+            loader: logoutLoader,
           },
           {
             path: "sandbox",

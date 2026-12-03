@@ -199,3 +199,11 @@ export async function updatePassword(
 
   return response;
 }
+
+export async function logout(): Promise<Response> {
+  const path = "/auth/logout";
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "get",
+  });
+  return response;
+}
